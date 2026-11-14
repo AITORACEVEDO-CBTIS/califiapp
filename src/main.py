@@ -17,7 +17,7 @@
 
 from calificaciones import (LIMITE_ALUMNOS, registrar_alumno, nombre_repetido, validar_calificacion,
                             calcular_promedio, obtener_estatus, fila_reporte,
-                            promedio_grupal, lista_ordenada, linea_lista)
+                            promedio_grupal, lista_ordenada, linea_lista, buscar_alumno)
 
 
 NOMBRE_APP = "CalifiApp"
@@ -125,6 +125,37 @@ def opcion_lista():
 
 
 
+# HU-06 Consultar un alumno
+def opcion_consultar():
+    if len(alumnos) == 0:
+        print("\nAún no hay alumnos registrados.")
+        return
+
+    nombre = input("\nNombre del alumno a consultar: ")
+    encontrado = buscar_alumno(alumnos, nombre)
+
+    if encontrado is None:
+        print("Alumno no encontrado.")
+        return
+
+    if encontrado not in calificaciones:
+        print("El alumno aún no tiene calificaciones.")
+        return
+
+    notas = calificaciones[encontrado]
+    promedio = calcular_promedio(notas)
+
+    print("\nCONSULTA DEL ALUMNO")
+    print("Nombre:", encontrado)
+    print("Calificación 1:", notas[0])
+    print("Calificación 2:", notas[1])
+    print("Calificación 3:", notas[2])
+    print("Promedio:", promedio)
+    print("Estatus:", obtener_estatus(promedio))
+
+
+
+
 # ==============================================================
 #  Menú principal
 # ==============================================================
@@ -140,6 +171,7 @@ def main():
         print("  3. Calcular promedio y estatus   (HU-03)")
         print("  4. Mostrar reporte del grupo    (HU-04)")
         print("  5. Ver lista del grupo          (HU-05)")
+        print("  6. Consultar un alumno          (HU-06)")
         print("  0. Salir")
         print("-" * 50)
 
@@ -155,10 +187,12 @@ def main():
             opcion_reporte()
         elif opcion == "5":
             opcion_lista()
+        elif opcion == "6":
+            opcion_consultar()
         elif opcion == "0":
             print("Gracias por usar " + NOMBRE_APP + ". ¡Hasta pronto!")
         else:
-            print("\nOpción no válida. Escribe un número del 0 al 5.")
+            print("\nOpción no válida. Escribe un número del 0 al 6.")
 
         if opcion != "0":
             input("\nPresiona ENTER para volver al menú...")
