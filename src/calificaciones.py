@@ -7,12 +7,10 @@ MINIMA_APROBATORIA = 6
 
 # HU-01 Registrar alumnos
 
+
 def nombre_repetido(alumnos, nombre):
-    nombre = nombre.strip().lower()
-    for registrado in alumnos:
-        if registrado.lower() == nombre:
-            return True
-    return False
+    return buscar_alumno(alumnos, nombre) is not None
+
 
 def registrar_alumno(alumnos, nombre):
     nombre = nombre.strip()
@@ -66,3 +64,16 @@ def lista_ordenada(alumnos):
 
 def linea_lista(numero, nombre):
     return str(numero) + ". " + nombre
+
+
+
+# HU-06 Consultar un alumno
+def buscar_alumno(alumnos, nombre_buscado):
+    nombre_buscado = nombre_buscado.strip().lower()
+
+    for nombre in alumnos:
+        if nombre.strip().lower() == nombre_buscado:
+            return nombre
+
+    return None
+

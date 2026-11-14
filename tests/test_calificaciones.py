@@ -89,5 +89,15 @@ class HU05ListaDelGrupo(unittest.TestCase):
         self.assertEqual(linea_lista(1, "Ana López"), "1. Ana López")
 
 
+class HU06ConsultarAlumno(unittest.TestCase):
+
+    def test_buscar_ignora_mayusculas_y_espacios(self):
+        alumnos = ["Ana López", "Luis Pérez"]
+        self.assertEqual(buscar_alumno(alumnos, "  ana lópez  "), "Ana López")
+
+    def test_buscar_alumno_inexistente(self):
+        alumnos = ["Ana López", "Luis Pérez"]
+        self.assertIsNone(buscar_alumno(alumnos, "Carlos Ruiz"))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
