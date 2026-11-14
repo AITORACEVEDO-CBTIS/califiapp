@@ -110,3 +110,9 @@ Se agregaron 3 pruebas de HU-05 y 2 pruebas de HU-06 a las 13 anteriores. En tot
 
 ### Refactorización
 Se modificó nombre_repetido() para reutilizar buscar_alumno() y evitar repetir código. Después del cambio, las 18 pruebas siguieron funcionando correctamente.
+
+### Descubrimiento de la Sprint Review
+Durante la demostración comprobamos que CalifiApp permite registrar alumnos y consultar sus calificaciones correctamente. Sin embargo, al cerrar y volver a abrir el programa, los alumnos registrados desaparecen porque los datos solo se guardan mientras el programa está funcionando.
+
+### Mejora propuesta para el Sprint 2
+HU-07 - Guardar los datos de los alumnos en un archivo para que no se pierdan al cerrar CalifiApp y se puedan recuperar al volver a ejecutar el programa.
