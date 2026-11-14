@@ -92,3 +92,21 @@ Respaldo en la nube: este repositorio en GitHub (público, para que el docente l
 6. Súbelo **antes de apagar**: `git push`
 
 > La computadora olvida todo. GitHub no.
+
+
+## Sprint 1 - HU-05 y HU-06
+
+### Objetivo del Sprint
+Lograr que CalifiApp pueda mostrar la lista de alumnos en orden alfabético y también permita buscar a un alumno para consultar sus calificaciones y promedio de una manera más rápida y sencilla.
+
+### HU-05 - Ver lista del grupo
+Se agregó la opción 5 al menú para mostrar los nombres de los alumnos en orden alfabético, numerados y con el total de alumnos registrados.
+
+### HU-06 - Consultar un alumno
+Se agregó la opción 6 para buscar un alumno por su nombre, sin importar las mayúsculas o los espacios adicionales, y mostrar sus tres calificaciones, promedio y estatus.
+
+### Pruebas realizadas
+Se agregaron 3 pruebas de HU-05 y 2 pruebas de HU-06 a las 13 anteriores. En total se ejecutaron 18 pruebas y todas terminaron correctamente en OK.
+
+### Refactorización
+Se modificó nombre_repetido() para reutilizar buscar_alumno() y evitar repetir código. Después del cambio, las 18 pruebas siguieron funcionando correctamente.
