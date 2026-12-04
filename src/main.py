@@ -3,55 +3,103 @@
 #  Submódulo 2: Aplica metodologías ágiles para el desarrollo de software
 #  CBTIS 200 - 3AM PGR
 #
-#  Versión de la Práctica guiada 6: HU-01 a HU-04 TERMINADAS.
-#  La lógica vive en calificaciones.py (probada con 12 pruebas);
-#  aquí solo está el menú que habla con el usuario.
+#  Versión del Sprint 2 (Práctica guiada 9): HU-01 a HU-08.
+#  La lógica vive en calificaciones.py, el disco solo lo toca
+#  almacen.py (26 pruebas en total); aquí solo está el menú.
 #  Ejecútalo desde la carpeta califiapp con:  python src/main.py
 #
 #  Organización (una función por historia de usuario):
 #    opcion_registrar()  -> HU-01     opcion_capturar()  -> HU-02
 #    opcion_promedios()  -> HU-03     opcion_reporte()   -> HU-04
+#    opcion_lista()      -> HU-05     opcion_consultar() -> HU-06
+#    iniciar_datos() y guardar()      -> HU-07
+#    opcion_riesgo()     -> HU-08
 #  El menú principal, main(), llama a cada una según la opción.
 # ==============================================================
-
-
+import sys
+from datetime import datetime
 from calificaciones import (LIMITE_ALUMNOS, registrar_alumno, nombre_repetido, validar_calificacion,
                             calcular_promedio, obtener_estatus, fila_reporte,
-                            promedio_grupal, lista_ordenada, linea_lista, buscar_alumno)
-
+                            promedio_grupal, lista_ordenada, linea_lista,
+                            buscar_alumno, alumnos_sin_calificar,
+                            alumnos_en_riesgo, ENCABEZADO_REPORTE, filas_reporte, estadisticas,
+                            corregir_calificacion,
+                            registrar_matricula, buscar_matricula,
+                            dar_baja_alumno, modificar_datos_alumno,
+                            cuadro_honor)
+from almacen import RUTA_DATOS, guardar_datos, cargar_datos, RUTA_REPORTE, exportar_csv, crear_respaldo
 
 NOMBRE_APP = "CalifiApp"
 OBJETIVO = "Registrar y consultar las calificaciones de un grupo desde la consola"
 PARCIALES = 3
+MODO_EJEMPLO = "--ejemplo" in sys.argv
 
 alumnos = []          # HU-01: nombres de los alumnos del grupo
 calificaciones = {}   # HU-02: nombre -> [parcial 1, parcial 2, parcial 3]
+matriculas = {}  # HU-12: matrícula -> nombre del alumno
+
+# Datos de ejemplo para probar CalifiApp
+def cargar_ejemplo():
+    alumnos.extend(["Ana Ejemplo", "Beto Ejemplo", "Carla Ejemplo"])
+
+    calificaciones.update({
+        "Ana Ejemplo": [8.0, 9.0, 10.0],
+        "Beto Ejemplo": [4.0, 5.0, 3.0],
+        "Carla Ejemplo": [9.0, 10.0, 9.5]
+    })
+
+    matriculas.update({
+        "260001": "Ana Ejemplo",
+        "260002": "Beto Ejemplo",
+        "260003": "Carla Ejemplo"
+    })
 
 
-# HU-01 Registrar alumnos
+# HU-01 y HU-12 Registrar alumnos con matricula
 def opcion_registrar():
     print("\nREGISTRAR ALUMNOS (deja el nombre vacío para terminar)")
+
     while True:
-        nombre = input("Nombre del alumno: ")
-        if nombre.strip() == "":
-            break
-       
-        if nombre_repetido(alumnos, nombre):
-            print("  Ese alumno ya está registrado. Escribe otro nombre.")
-        elif registrar_alumno(alumnos, nombre):
-            print("  Registrado. Total:", len(alumnos), "de", LIMITE_ALUMNOS)
-        else:
-            print("  No se pudo registrar: el grupo ya tiene", LIMITE_ALUMNOS, "alumnos.")
+        nombre = input("Nombre del alumno: ").strip()
+
+        if nombre == "":
             break
 
+        if nombre_repetido(alumnos, nombre):
+            print("Ese alumno ya está registrado.")
+            continue
+
+        if len(alumnos) >= LIMITE_ALUMNOS:
+            print("El grupo ya tiene", LIMITE_ALUMNOS, "alumnos.")
+            break
+
+        matricula = input("Matrícula del alumno: ").strip()
+
+        if matricula == "":
+            print("La matrícula no puede estar vacía.")
+            continue
+
+        if matricula in matriculas:
+            print("Esa matrícula ya está registrada.")
+            continue
+
+        if registrar_alumno(alumnos, nombre):
+            registrar_matricula(alumnos, matriculas, nombre, matricula)
+            print("Alumno registrado correctamente.")
+            print("Matrícula asignada:", matricula)
+            print("Total:", len(alumnos), "de", LIMITE_ALUMNOS)
 
 # HU-02 Capturar calificaciones
 def opcion_capturar():
     if len(alumnos) == 0:
         print("\nPrimero registra alumnos (opción 1).")
         return
+    pendientes = alumnos_sin_calificar(alumnos, calificaciones)
+    if len(pendientes) == 0:
+        print("\nTodos los alumnos ya tienen sus calificaciones.")
+        return
     print("\nCAPTURAR CALIFICACIONES (de 0 a 10)")
-    for nombre in alumnos:
+    for nombre in pendientes:
         parciales = []
         print("Alumno:", nombre)
         while len(parciales) < PARCIALES:
@@ -64,7 +112,16 @@ def opcion_capturar():
         calificaciones[nombre] = parciales
 
 
-# Refactorización (PG7): calcular los promedios en un solo lugar.
+# Verificar si hay calificaciones
+def sin_calificaciones():
+    if len(calificaciones) == 0:
+        print("\nPrimero captura calificaciones (opción 2).")
+        return True
+    return False
+
+# Refactorización (PG7): un solo lugar calcula los promedios del grupo.
+# Regresa una lista de parejas (nombre, promedio) de los alumnos
+# que ya tienen calificaciones. La usan HU-03 y HU-04.
 def promedios_del_grupo():
     resultado = []
     for nombre in alumnos:
@@ -73,37 +130,31 @@ def promedios_del_grupo():
             resultado.append((nombre, promedio))
     return resultado
 
+
 # HU-03 Calcular promedio y estatus
 def opcion_promedios():
-    if len(calificaciones) == 0:
-        print("\nPrimero captura calificaciones (opción 2).")
+    if sin_calificaciones():
         return
     print("\nPROMEDIO Y ESTATUS")
-    
     for nombre, promedio in promedios_del_grupo():
         print(" ", nombre, "->", promedio, obtener_estatus(promedio))
 
 
-
 # HU-04 Mostrar reporte del grupo
 def opcion_reporte():
-    if len(calificaciones) == 0:
-        print("\nPrimero captura calificaciones (opción 2).")
+    if sin_calificaciones():
         return
     print("\nREPORTE DEL GRUPO")
     print("-" * 50)
     print("Alumno | Promedio | Estatus")
     print("-" * 50)
     promedios = []
-    
     for nombre, promedio in promedios_del_grupo():
         promedios.append(promedio)
         print(fila_reporte(nombre, promedio))
-
     print("-" * 50)
     print("Promedio grupal:", promedio_grupal(promedios))
     print("Total de alumnos en el reporte:", len(promedios))
-
 
 
 # HU-05 Ver la lista del grupo
@@ -111,55 +162,354 @@ def opcion_lista():
     if len(alumnos) == 0:
         print("\nAún no hay alumnos registrados (opción 1).")
         return
-
     print("\nLISTA DEL GRUPO (orden alfabético)")
     print("-" * 50)
     numero = 1
-
     for nombre in lista_ordenada(alumnos):
         print(linea_lista(numero, nombre))
         numero = numero + 1
-
     print("-" * 50)
     print("Total:", len(alumnos), "de", LIMITE_ALUMNOS, "alumnos")
 
 
-
-# HU-06 Consultar un alumno
+# HU-06 Consultar a un alumno
 def opcion_consultar():
     if len(alumnos) == 0:
-        print("\nAún no hay alumnos registrados.")
+        print("\nAún no hay alumnos registrados (opción 1).")
         return
+    texto = input("\nNombre del alumno a consultar: ")
+    nombre = buscar_alumno(alumnos, texto)
+    if nombre is None:
+        print("  No encontré a", texto.strip(), "en el grupo. Revisa la lista (opción 5).")
+        return
+    print("\nCONSULTA DE", nombre)
+    if nombre not in calificaciones:
+        print("  Aún no tiene calificaciones (opción 2).")
+        return
+    parciales = calificaciones[nombre]
+    numero = 1
+    for calificacion in parciales:
+        print("  Parcial " + str(numero) + ": " + str(calificacion))
+        numero = numero + 1
+    promedio = calcular_promedio(parciales)
+    print("  Promedio:", promedio, obtener_estatus(promedio))
 
-    nombre = input("\nNombre del alumno a consultar: ")
-    encontrado = buscar_alumno(alumnos, nombre)
+# HU-12 Asignar matricula a un alumno
+def opcion_asignar_matricula():
+    print("\nASIGNAR MATRÍCULA")
 
-    if encontrado is None:
+    texto = input("Nombre del alumno: ")
+    nombre = buscar_alumno(alumnos, texto)
+
+    if nombre is None:
         print("Alumno no encontrado.")
         return
 
-    if encontrado not in calificaciones:
-        print("El alumno aún no tiene calificaciones.")
+    if nombre in matriculas.values():
+        print("El alumno ya tiene una matrícula.")
         return
 
-    notas = calificaciones[encontrado]
+    matricula = input("Matrícula del alumno: ").strip()
+
+    if matricula == "":
+        print("La matrícula no puede estar vacía.")
+        return
+
+    if matricula in matriculas:
+        print("Esa matrícula ya está registrada.")
+        return
+
+    if registrar_matricula(alumnos, matriculas, nombre, matricula):
+        guardar()
+        print("Matrícula asignada correctamente.")
+        print("Alumno:", nombre)
+        print("Matrícula:", matricula)
+
+# HU-12 Buscar alumno por matricula
+def opcion_buscar_matricula():
+    print("\nBUSCAR ALUMNO POR MATRÍCULA")
+
+    matricula = input("Ingresa la matrícula: ").strip()
+    nombre = buscar_matricula(matriculas, matricula)
+
+    if nombre is None:
+        print("Matrícula no encontrada.")
+        return
+
+    print("Alumno encontrado correctamente.")
+    print("Nombre:", nombre)
+    print("Matrícula:", matricula)
+
+    if nombre not in calificaciones:
+        print("El alumno todavía no tiene calificaciones.")
+        return
+
+    notas = calificaciones[nombre]
+
+    print("Parcial 1:", notas[0])
+    print("Parcial 2:", notas[1])
+    print("Parcial 3:", notas[2])
+
     promedio = calcular_promedio(notas)
 
-    print("\nCONSULTA DEL ALUMNO")
-    print("Nombre:", encontrado)
-    print("Calificación 1:", notas[0])
-    print("Calificación 2:", notas[1])
-    print("Calificación 3:", notas[2])
     print("Promedio:", promedio)
     print("Estatus:", obtener_estatus(promedio))
 
+# HU-11 Corregir calificaciones
+def opcion_corregir():
+    print("\nCORREGIR CALIFICACIONES")
 
+    texto = input("Nombre del alumno: ")
+    nombre = buscar_alumno(alumnos, texto)
+
+    if nombre is None:
+        print("Alumno no encontrado.")
+        return
+
+    if nombre not in calificaciones:
+        print("El alumno todavía no tiene calificaciones.")
+        return
+
+    print("Calificaciones actuales:")
+    print("1. Parcial 1:", calificaciones[nombre][0])
+    print("2. Parcial 2:", calificaciones[nombre][1])
+    print("3. Parcial 3:", calificaciones[nombre][2])
+
+    parcial = input("¿Qué parcial deseas corregir?: ")
+
+    if parcial not in ["1", "2", "3"]:
+        print("Parcial no válido.")
+        return
+
+    parcial = int(parcial)
+    nueva = input("Nueva calificación: ")
+
+    if corregir_calificacion(calificaciones, nombre, parcial, nueva):
+        guardar()
+        promedio = calcular_promedio(calificaciones[nombre])
+        print("Calificación corregida correctamente.")
+        print("Nuevo promedio:", promedio)
+        print("Estatus:", obtener_estatus(promedio))
+    else:
+        print("Calificación no válida.")
+
+# HU-08 Ver alumnos en riesgo
+def opcion_riesgo():
+    if sin_calificaciones():
+        return
+    print("\nALUMNOS EN RIESGO (promedio menor a 6)")
+    print("-" * 50)
+    en_riesgo = alumnos_en_riesgo(calificaciones)
+    for nombre, promedio in en_riesgo:
+        print(fila_reporte(nombre, promedio))
+    if len(en_riesgo) == 0:
+        print("Nadie está en riesgo. ¡Todos aprueban!")
+    print("-" * 50)
+    print("En riesgo:", len(en_riesgo), "de", len(calificaciones), "alumnos con calificaciones")
+
+
+# HU-09 Exportar el reporte a CSV
+def opcion_exportar():
+    if sin_calificaciones():
+        return
+    filas = filas_reporte(calificaciones)
+    if exportar_csv(RUTA_REPORTE, ENCABEZADO_REPORTE, filas):
+        print("\nReporte exportado a data/reporte_grupo.csv con", len(filas), "alumnos.")
+        print("Ábrelo con doble clic: se abre en Excel.")
+    else:
+        print("\nNo se pudo exportar: cierra reporte_grupo.csv en Excel y vuelve a intentar.")
+
+
+# HU-10 Estadísticas del grupo
+def opcion_estadisticas():
+    if sin_calificaciones():
+        return
+    datos = estadisticas(calificaciones)
+    print("\nESTADÍSTICAS DEL GRUPO")
+    print("-" * 50)
+    print("Alumnos con calificaciones:", datos["total"])
+    print("Aprobados:", datos["aprobados"], "  Reprobados:", datos["reprobados"])
+    print("Porcentaje de aprobación:", datos["porcentaje"], "%")
+    print("Promedio grupal:", datos["promedio_grupal"])
+    print("Promedio más alto:", datos["mas_alto"][0], "con", datos["mas_alto"][1])
+    print("Promedio más bajo:", datos["mas_bajo"][0], "con", datos["mas_bajo"][1])
+    print("-" * 50)
+
+
+# HU-07 Guardar y cargar los datos
+def guardar():
+    if MODO_EJEMPLO:
+        print("\nModo ejemplo: los datos no se guardan.")
+        return
+    guardar_datos(RUTA_DATOS, alumnos, calificaciones, matriculas)
+    print("  (Datos guardados en data/califiapp.json)")
+
+
+def iniciar_datos():
+    datos = cargar_datos(RUTA_DATOS)
+    if datos is None:
+        print("¡Cuidado! data/califiapp.json está dañado. CalifiApp inicia vacía.")
+        return
+    alumnos.extend(datos["alumnos"])
+    calificaciones.update(datos["calificaciones"])
+    matriculas.update(datos["matriculas"])
+    print("Se cargaron", len(alumnos), "alumnos de data/califiapp.json")
 
 
 # ==============================================================
 #  Menú principal
 # ==============================================================
+# HU-13 Dar de baja alumnos
+def opcion_baja():
+    print("\nDAR DE BAJA ALUMNOS")
+
+    texto = input("Ingresa el nombre o matrícula: ").strip()
+
+    nombre = buscar_matricula(matriculas, texto)
+
+    if nombre is None:
+        nombre = buscar_alumno(alumnos, texto)
+
+    if nombre is None:
+        print("Alumno no encontrado.")
+        return
+
+    print("Alumno encontrado:", nombre)
+
+    for matricula in matriculas:
+        if matriculas[matricula] == nombre:
+            print("Matrícula:", matricula)
+
+    if nombre in calificaciones:
+        notas = calificaciones[nombre]
+        promedio = calcular_promedio(notas)
+        print("Calificaciones:", notas)
+        print("Promedio:", promedio)
+        print("Estatus:", obtener_estatus(promedio))
+    else:
+        print("El alumno todavía no tiene calificaciones.")
+
+    confirmar = input("¿Confirmar la baja? (S/N): ").strip().upper()
+
+    if confirmar != "S":
+        print("Baja cancelada.")
+        return
+
+    if not MODO_EJEMPLO:
+        fecha = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        ruta_respaldo = RUTA_DATOS.replace(
+            "califiapp.json", "respaldo_baja_" + fecha + ".json")
+
+        if not crear_respaldo(RUTA_DATOS, ruta_respaldo):
+            print("No se pudo crear el respaldo.")
+            print("Baja cancelada.")
+            return
+
+        print("Respaldo creado correctamente.")
+
+    if dar_baja_alumno(alumnos, calificaciones, matriculas, nombre):
+        guardar()
+        print("Alumno dado de baja correctamente.")
+        print("Total de alumnos restantes:", len(alumnos))
+
+# HU-14 Modificar datos personales del alumno
+def opcion_modificar_datos():
+    print("\nMODIFICAR DATOS PERSONALES")
+
+    texto = input("Ingresa el nombre o matrícula: ").strip()
+
+    nombre = buscar_matricula(matriculas, texto)
+
+    if nombre is None:
+        nombre = buscar_alumno(alumnos, texto)
+
+    if nombre is None:
+        print("Alumno no encontrado.")
+        return
+
+    matricula_actual = ""
+
+    for matricula in matriculas:
+        if matriculas[matricula] == nombre:
+            matricula_actual = matricula
+
+    print("Nombre actual:", nombre)
+    print("Matrícula actual:", matricula_actual)
+
+    if nombre in calificaciones:
+        print("Calificaciones:", calificaciones[nombre])
+
+    nuevo_nombre = input("Nuevo nombre: ").strip()
+    nueva_matricula = input("Nueva matrícula: ").strip()
+
+    if nuevo_nombre == "" or nueva_matricula == "":
+        print("Los datos no pueden estar vacíos.")
+        return
+
+    for alumno in alumnos:
+        if alumno != nombre:
+            if alumno.lower() == nuevo_nombre.lower():
+                print("Ese nombre ya está registrado.")
+                return
+
+    if nueva_matricula in matriculas:
+        if matriculas[nueva_matricula] != nombre:
+            print("Esa matrícula ya está registrada.")
+            return
+
+    print("Nuevo nombre:", nuevo_nombre)
+    print("Nueva matrícula:", nueva_matricula)
+
+    confirmar = input("¿Confirmar los cambios? (S/N): ").strip().upper()
+
+    if confirmar != "S":
+        print("Modificación cancelada.")
+        return
+
+    if not MODO_EJEMPLO:
+        fecha = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        ruta_respaldo = RUTA_DATOS.replace(
+            "califiapp.json", "respaldo_modificacion_" + fecha + ".json")
+
+        if not crear_respaldo(RUTA_DATOS, ruta_respaldo):
+            print("No se pudo crear el respaldo.")
+            print("Modificación cancelada.")
+            return
+
+        print("Respaldo creado correctamente.")
+
+    if modificar_datos_alumno(alumnos, calificaciones, matriculas,
+                              nombre, nuevo_nombre, nueva_matricula):
+        guardar()
+        print("Datos modificados correctamente.")
+        print("Nombre:", nuevo_nombre)
+        print("Matrícula:", nueva_matricula)
+
+# HU-15 Cuadro de honor
+def opcion_cuadro_honor():
+    print("\nCUADRO DE HONOR")
+    print("-" * 50)
+
+    honor = cuadro_honor(alumnos, calificaciones)
+
+    if not honor:
+        print("Ningún alumno cumple los requisitos del cuadro de honor.")
+        return
+
+    posicion = 1
+
+    for nombre, promedio in honor:
+        print(posicion, "-", nombre, "- Promedio:", promedio)
+        posicion += 1
+
+    print("-" * 50)
+    print("Total de alumnos en el cuadro de honor:", len(honor))
+
 def main():
+    if MODO_EJEMPLO:
+        cargar_ejemplo()
+    else:
+        iniciar_datos()
     opcion = ""
     while opcion != "0":
         print()
@@ -169,9 +519,18 @@ def main():
         print("  1. Registrar alumnos             (HU-01)")
         print("  2. Capturar calificaciones       (HU-02)")
         print("  3. Calcular promedio y estatus   (HU-03)")
-        print("  4. Mostrar reporte del grupo    (HU-04)")
-        print("  5. Ver lista del grupo          (HU-05)")
-        print("  6. Consultar un alumno          (HU-06)")
+        print("  4. Mostrar reporte del grupo     (HU-04)")
+        print("  5. Ver lista del grupo           (HU-05)")
+        print("  6. Consultar a un alumno         (HU-06)")
+        print("  7. Ver alumnos en riesgo         (HU-08)")
+        print("  8. Exportar reporte a Excel      (HU-09)")
+        print("  9. Estadísticas del grupo        (HU-10)")
+        print(" 10. Corregir calificaciones       (HU-11)")
+        print(" 11. Asignar matrícula             (HU-12)")
+        print(" 12. Buscar alumno por matrícula   (HU-12)")
+        print(" 13. Dar de baja alumnos           (HU-13)")
+        print(" 14. Modificar datos personales    (HU-14)")
+        print(" 15. Cuadro de honor               (HU-15)")
         print("  0. Salir")
         print("-" * 50)
 
@@ -179,8 +538,10 @@ def main():
 
         if opcion == "1":
             opcion_registrar()
+            guardar()
         elif opcion == "2":
             opcion_capturar()
+            guardar()
         elif opcion == "3":
             opcion_promedios()
         elif opcion == "4":
@@ -189,10 +550,28 @@ def main():
             opcion_lista()
         elif opcion == "6":
             opcion_consultar()
+        elif opcion == "7":
+            opcion_riesgo()
+        elif opcion == "8":
+            opcion_exportar()
+        elif opcion == "9":
+            opcion_estadisticas()
+        elif opcion == "10":
+            opcion_corregir()
+        elif opcion == "11":
+            opcion_asignar_matricula()
+        elif opcion == "12":
+            opcion_buscar_matricula()
+        elif opcion == "13":
+            opcion_baja()
+        elif opcion == "14":
+            opcion_modificar_datos()
+        elif opcion == "15":
+            opcion_cuadro_honor()
         elif opcion == "0":
             print("Gracias por usar " + NOMBRE_APP + ". ¡Hasta pronto!")
         else:
-            print("\nOpción no válida. Escribe un número del 0 al 6.")
+            print("\nOpción no válida. Escribe un número del 0 al 15.")
 
         if opcion != "0":
             input("\nPresiona ENTER para volver al menú...")
