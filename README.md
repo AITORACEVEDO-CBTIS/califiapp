@@ -32,7 +32,7 @@ CBTIS No. 200 · Programación · 3AM PGR · Docente: Mtro. Omar Torres Sánchez
 | HU-13 | Dar de baja alumnos por nombre o matrícula con respaldo automático | Terminada (Sprint 4) |
 | HU-14 | Modificar el nombre y matrícula del alumno sin perder sus calificaciones | Terminada (Sprint 4) |
 | HU-15 | Mostrar el cuadro de honor con los tres mejores promedios del grupo | Terminada (Sprint 4) |
-| HU-23 | Convertir CalifiApp en una aplicación ejecutable para Windows con icono personalizado | Implementada (Sprint 4, prueba sin Python pendiente) |
+| HU-23 | Convertir CalifiApp en una aplicación ejecutable para Windows con icono personalizado | Terminada (Sprint 4) |
 
 ## Sprint 1 (9 y 10 de noviembre de 2026)
 
@@ -177,7 +177,7 @@ También modificamos las rutas de almacenamiento en almacen.py para que la aplic
 
 Después utilizamos PyInstaller para generar el archivo CalifiApp.exe manteniendo todas las funciones dentro de la terminal sin utilizar Tkinter
 
-Al finalizar comprobamos las 15 opciones del programa y realizamos una prueba adicional en una computadora de la escuela para verificar que nuestra aplicación pudiera utilizarse en otro equipo
+Al finalizar comprobamos las 15 opciones del programa y realizamos pruebas en tres computadoras diferentes incluyendo una computadora de la escuela y otra donde los comandos de Python no estaban disponibles para comprobar que nuestra aplicación pudiera funcionar sin necesidad de instalar Python por separado
 
 **Resultados:**
 
@@ -191,8 +191,11 @@ Al finalizar comprobamos las 15 opciones del programa y realizamos una prueba ad
 - Almacenamiento permanente comprobado
 - Creación de respaldos automáticos
 - Conservación de los datos originales
-- Funcionamiento comprobado en dos computadoras
-- Prueba en una computadora sin Python pendiente
+- Funcionamiento comprobado en tres computadoras
+- Funcionamiento sin instalar Python por separado
+- 12 criterios de aceptación cumplidos
+- 10 tareas de desarrollo completadas
+- Integración del código mediante el Pull Request #48
 
 
 ## Cómo ejecutar
