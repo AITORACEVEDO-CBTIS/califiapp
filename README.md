@@ -8,21 +8,192 @@ CBTIS No. 200 · Programación · 3AM PGR · Docente: Mtro. Omar Torres Sánchez
 ## Equipo Scrum
 
 | Rol | Integrante |
-|-----|------------|
-| Product Owner | (nombre) |
-| Scrum Master | (nombre) |
-| Equipo de desarrollo | (nombre) |
-
-Tablero del proyecto: (pega aquí la liga de tu tablero de GitHub Projects)
+|---|---|
+| Product Owner | Gerson Narvaez Liahut |
+| Scrum Master | Aitor Ricardo Acevedo Avila |
+| Equipo de desarrollo | Aitor y Gerson |
 
 ## Historias de usuario terminadas
 
 | HU | Historia | Estado |
 |----|----------|--------|
 | HU-01 | Registrar alumnos (máximo 30, sin nombres repetidos) | Terminada |
-| HU-02 | Capturar calificaciones de 0 a 10 | Terminada |
+| HU-02 | Capturar calificaciones de 0 a 10 | Terminada (Sprint 2: solo pide a los que faltan) |
 | HU-03 | Calcular promedio y estatus (aprueba con 6) | Terminada |
 | HU-04 | Mostrar reporte del grupo | Terminada |
+| HU-05 | Ver la lista del grupo en orden alfabético con su total | Terminada (Sprint 1) |
+| HU-06 | Consultar a un alumno: sus parciales y su promedio | Terminada (Sprint 1) |
+| HU-07 | Guardar el grupo en data/califiapp.json y cargarlo al abrir | Terminada (Sprint 2) |
+| HU-08 | Ver alumnos en riesgo (promedio menor a 6), del más bajo al más alto | Terminada (Sprint 2) |
+| HU-09 | Exportar reporte a Excel mediante archivo CSV | Terminada (Sprint 3) |
+| HU-10 | Mostrar estadísticas del grupo, aprobados, reprobados y promedios | Terminada (Sprint 3) |
+| HU-11 | Corregir calificaciones de un alumno | Terminada (Sprint 4) |
+| HU-12 | Registrar y buscar alumnos por matrícula | Terminada (Sprint 4) |
+| HU-13 | Dar de baja alumnos por nombre o matrícula con respaldo automático | Terminada (Sprint 4) |
+| HU-14 | Modificar el nombre y matrícula del alumno sin perder sus calificaciones | Terminada (Sprint 4) |
+| HU-15 | Mostrar el cuadro de honor con los tres mejores promedios del grupo | Terminada (Sprint 4) |
+| HU-23 | Convertir CalifiApp en una aplicación ejecutable para Windows con icono personalizado | Implementada (Sprint 4, prueba sin Python pendiente) |
+
+## Sprint 1 (9 y 10 de noviembre de 2026)
+
+**Objetivo del Sprint:** que el docente pueda consultar a su grupo sin salir de la aplicación.
+Incremento: opciones 5 (HU-05) y 6 (HU-06), 18 pruebas. Velocidad: 6 puntos.
+
+## Sprint 2 (17 y 20 de noviembre de 2026)
+
+**Objetivo del Sprint:** que CalifiApp recuerde al grupo al cerrarla y le avise al docente qué alumnos van reprobando.
+
+Incremento: módulo `almacen.py` (HU-07), opción 7 (HU-08) y corrección del defecto de captura. 26 pruebas. Velocidad: 7 puntos.
+
+Lo que aprendimos en el Sprint 2: al guardar los datos apareció un defecto que antes no se notaba (la opción 2 volvía a pedir las calificaciones de todos y las sobrescribía). Lo corregimos dentro del sprint porque ponía en riesgo el objetivo.
+
+## Sprint 3 - CalifiApp
+
+**Objetivo del Sprint:** mejorar CalifiApp agregando nuevas funciones para exportar las calificaciones a Excel y consultar las estadísticas del grupo.
+
+Durante este sprint, Gerson y yo trabajamos en las historias HU-09 y HU-10. Agregamos la opción 8 para exportar los reportes a un archivo CSV que se puede abrir en Excel y la opción 9 para consultar las estadísticas de los alumnos.
+
+También mejoramos el código para evitar repetir instrucciones y agregamos un modo de ejemplo para probar el programa sin modificar los datos originales.
+
+Al finalizar realizamos 33 pruebas que salieron correctamente. También utilizamos un entorno virtual de Python para comprobar que CalifiApp funcionara desde una copia limpia.
+
+La HU-11 quedó como historia de reserva durante el Sprint 3 y fue implementada durante el Sprint 4.
+
+## Sprint 4 - CalifiApp 2.0
+
+**Modalidad de trabajo:** Individual
+
+**Objetivo del Sprint:** mejorar la gestión de los alumnos y sus calificaciones mediante nuevas funcionalidades
+
+### HU-11 Corregir calificaciones
+
+En esta primera modificación agregué una opción que permite corregir las calificaciones de un alumno sin tener que volver a registrarlo
+
+Primero realicé cuatro pruebas que me permitieron comprobar los posibles errores y posteriormente desarrollé la función para corregir las calificaciones
+
+También comprobé que los cambios se guardaran correctamente incluso después de cerrar y volver a abrir la aplicación
+
+**Resultados:**
+- 37 pruebas automatizadas exitosas
+- Nueva opción 10 en el menú principal
+- Actualización automática del promedio y estatus
+- Persistencia de datos comprobada
+- Recuperación de los datos originales mediante un respaldo
+
+### HU-12 Registrar y buscar alumnos por matrícula
+
+En esta segunda modificación agregué una función que permite registrar y buscar alumnos mediante una matrícula única ya que anteriormente solamente se podían consultar por su nombre
+
+Primero realicé las pruebas automatizadas y posteriormente desarrollé las funciones necesarias para evitar matrículas vacías o duplicadas
+
+También modifiqué el almacenamiento JSON para guardar las matrículas sin perder los alumnos y las calificaciones que ya estaban registrados
+
+Al finalizar comprobé que las matrículas se conservaran después de cerrar y volver a abrir CalifiApp y también recuperé los datos originales mediante una copia de seguridad
+
+**Resultados:**
+- 47 pruebas automatizadas exitosas
+- 10 comprobaciones manuales exitosas
+- Registro de alumnos con matrícula única
+- Opción 11 para asignar matrículas
+- Opción 12 para buscar alumnos por matrícula
+- Validación de matrículas vacías y duplicadas
+- Compatibilidad con archivos JSON anteriores
+- Persistencia de datos comprobada
+
+### HU-13 Dar de baja alumnos
+
+En esta tercera modificación agregué una función que permite dar de baja alumnos mediante su nombre o matrícula para mantener actualizada la lista del grupo
+
+Primero realicé las pruebas automatizadas en rojo y posteriormente desarrollé la lógica necesaria para retirar al alumno junto con sus calificaciones y matrícula
+
+También agregué una confirmación antes de realizar la baja y un respaldo automático para evitar la pérdida accidental de información
+
+Al finalizar realicé diferentes pruebas en modo ejemplo y en modo normal para comprobar que los cambios se guardaran correctamente sin afectar los datos de los demás alumnos
+
+**Resultados:**
+- 56 pruebas automatizadas exitosas
+- 9 nuevas pruebas automatizadas
+- 9 comprobaciones manuales exitosas
+- Opción 13 para dar de baja alumnos
+- Búsqueda por nombre o matrícula
+- Confirmación y cancelación de bajas
+- Creación automática de respaldos
+- Almacenamiento permanente comprobado
+- Conservación de los datos originales
+
+### HU-14 Modificar datos personales del alumno
+
+En esta cuarta modificación agregué una función que permite modificar el nombre y la matrícula de un alumno sin perder sus calificaciones
+
+Primero realicé las pruebas automatizadas en rojo y después desarrollé las funciones necesarias para evitar nombres y matrículas vacías o duplicadas
+
+También reutilicé la función de respaldo automático de la modificación anterior y agregué una confirmación antes de guardar los cambios
+
+Al finalizar realicé diferentes pruebas en modo ejemplo y en modo normal para comprobar que los datos modificados se conservaran después de cerrar y volver a abrir CalifiApp
+
+**Resultados:**
+- 65 pruebas automatizadas exitosas
+- 9 nuevas pruebas automatizadas
+- 12 comprobaciones manuales exitosas
+- Opción 14 para modificar datos personales
+- Búsqueda por nombre o matrícula
+- Validación de datos vacíos y duplicados
+- Confirmación y cancelación de modificaciones
+- Conservación de las calificaciones
+- Creación automática de respaldos
+- Almacenamiento permanente comprobado
+- Recuperación de los datos originales
+
+### HU-15 Cuadro de honor
+
+En esta quinta modificación agregué una función que permite mostrar a los tres alumnos con los mejores promedios del grupo siempre y cuando tengan un promedio mínimo de 9 y sus tres parciales registrados
+
+Primero realicé las pruebas automatizadas en rojo y después desarrollé la lógica necesaria para ordenar los promedios del más alto al más bajo y ordenar alfabéticamente a los alumnos cuando tienen el mismo promedio
+
+También agregué la opción 15 al menú principal para que el docente pueda consultar el cuadro de honor desde la terminal
+
+Al finalizar realicé diferentes pruebas en modo ejemplo y en modo normal para comprobar su funcionamiento y verificar que no se modificaran los datos originales
+
+**Resultados:**
+- 73 pruebas automatizadas exitosas
+- 8 nuevas pruebas automatizadas
+- 7 comprobaciones manuales exitosas
+- Opción 15 para consultar el cuadro de honor
+- Promedio mínimo de 9
+- Máximo de tres alumnos
+- Desempate por orden alfabético
+- Exclusión de alumnos sin calificaciones
+- Mensaje cuando ningún alumno cumple los requisitos
+- Funcionamiento en modo ejemplo y modo normal
+- Conservación de los datos originales
+
+### HU-23 Aplicación ejecutable con icono personalizado
+
+En esta sexta modificación Gerson y yo decidimos convertir CalifiApp en una aplicación ejecutable para que otras personas puedan utilizar nuestro programa de una manera más sencilla sin necesidad de abrir Visual Studio Code
+
+Primero diseñamos un icono personalizado con colores azul y verde y después utilizamos Pillow para convertir nuestra imagen al formato ICO
+
+También modificamos las rutas de almacenamiento en almacen.py para que la aplicación pudiera guardar sus propios datos sin modificar los registros originales del proyecto
+
+Después utilizamos PyInstaller para generar el archivo CalifiApp.exe manteniendo todas las funciones dentro de la terminal sin utilizar Tkinter
+
+Al finalizar comprobamos las 15 opciones del programa y realizamos una prueba adicional en una computadora de la escuela para verificar que nuestra aplicación pudiera utilizarse en otro equipo
+
+**Resultados:**
+
+- 73 pruebas automatizadas exitosas
+- 15 opciones del menú comprobadas
+- Icono personalizado de CalifiApp
+- Generación del archivo CalifiApp.exe
+- Apertura mediante doble clic
+- Funcionamiento exclusivamente en terminal
+- Exportación de reportes CSV
+- Almacenamiento permanente comprobado
+- Creación de respaldos automáticos
+- Conservación de los datos originales
+- Funcionamiento comprobado en dos computadoras
+- Prueba en una computadora sin Python pendiente
+
 
 ## Cómo ejecutar
 
@@ -34,26 +205,56 @@ python src/main.py
 
 Si `python` no se reconoce, usa `py src/main.py`.
 
+Los datos se guardan solos en `data/califiapp.json` cada vez que registras alumnos o capturas calificaciones.
+
+### Modo de ejemplo
+
+También podemos ejecutar CalifiApp con datos de ejemplo utilizando este comando:
+
+```powershell
+python src/main.py --ejemplo
+```
+
+Este modo carga tres alumnos de ejemplo: Ana Ejemplo, Beto Ejemplo y Carla Ejemplo.
+
+Nos sirve para comprobar que el programa funciona sin modificar las calificaciones originales guardadas en califiapp.json.
+
 ## Cómo correr las pruebas
 
 ```
 python -m unittest discover -s tests -v
 ```
 
-Debe decir **Ran 13 tests** y **OK**.
+Debe decir **Ran 73 tests** y **OK**.
 
 ## Estructura del proyecto
 
 ```
 califiapp/
-├── README.md          <- la "portada" del proyecto
-├── .gitignore         <- lo que Git NO debe guardar
+├── README.md
+├── MANUAL.md
+├── .gitignore
+├── CalifiApp.spec
+├── assets/
+│   ├── califiapp.png
+│   └── califiapp.ico
+├── build/
+├── dist/
+│   ├── CalifiApp.exe
+│   └── data/
 ├── data/
+│   ├── LEEME.txt
+│   ├── califiapp.json
+│   └── reporte_grupo.csv
 ├── src/
-│   ├── main.py            (menú de consola)
-│   └── calificaciones.py  (lógica de las HU)
+│   ├── main.py
+│   ├── calificaciones.py
+│   └── almacen.py
 └── tests/
-    └── test_calificaciones.py  (13 pruebas)
+    ├── test_calificaciones.py (62 pruebas)
+    └── test_almacen.py         (11 pruebas)
+
+Total: 73 pruebas
 ```
 
 ## Definición de Terminado (DoD)
@@ -62,57 +263,12 @@ Una tarjeta pasa a **Terminado** solo si cumple las 4:
 
 - [ ] Cumple los criterios de aceptación de su historia.
 - [ ] Las pruebas pasan: `python -m unittest discover -s tests` dice **OK**.
-- [ ] El copiloto revisó el cambio en el Pull Request.
+- [ ] Un compañero del equipo revisó el cambio en la pantalla.
 - [ ] El README quedó actualizado.
 
+## Reglas del equipo
 
-## Reglas del equipo para usar Git
-
-- Antes de cada commit corre las pruebas: deben decir **OK**.
-- Un commit = un cambio con sentido. El mensaje dice **qué hiciste**:
-  - Bien: `HU-02: valida calificaciones de 0 a 10`
-  - Mal: `cambios`, `ya quedó`, `asdf`
-- Revisa con `git status` en qué estado estás (es tu GPS).
-- Si algo se rompe y no has hecho commit: `git restore .`
-- Nunca borres ni modifiques la carpeta oculta `.git`.
-- Haz `git push` **antes de apagar** o reiniciar la computadora.
-- Antes de empezar a trabajar en equipo, trae lo nuevo con `git pull`.
-- Cada historia se trabaja en su **propia rama** (ejemplo: `hu01-nombre-repetido`) y entra a `main` por Pull Request.
-- Cierra tu sesión de GitHub al terminar: la PC del laboratorio es compartida.
-
-Respaldo en la nube: este repositorio en GitHub (público, para que el docente lo revise).
-
-## El ritual de cada clase
-
-1. Instala Git: `git --version`
-2. Dile quién eres: `git config --global user.name "Tu Nombre"` y `git config --global user.email "tu@correo.com"`
-3. Baja tu proyecto: `git clone URL` y `cd califiapp`
-4. Trabaja y prueba: `python src/main.py`
-5. Toma la foto: `git add .` y `git commit -m "mensaje"`
-6. Súbelo **antes de apagar**: `git push`
-
-> La computadora olvida todo. GitHub no.
-
-
-## Sprint 1 - HU-05 y HU-06
-
-### Objetivo del Sprint
-Lograr que CalifiApp pueda mostrar la lista de alumnos en orden alfabético y también permita buscar a un alumno para consultar sus calificaciones y promedio de una manera más rápida y sencilla.
-
-### HU-05 - Ver lista del grupo
-Se agregó la opción 5 al menú para mostrar los nombres de los alumnos en orden alfabético, numerados y con el total de alumnos registrados.
-
-### HU-06 - Consultar un alumno
-Se agregó la opción 6 para buscar un alumno por su nombre, sin importar las mayúsculas o los espacios adicionales, y mostrar sus tres calificaciones, promedio y estatus.
-
-### Pruebas realizadas
-Se agregaron 3 pruebas de HU-05 y 2 pruebas de HU-06 a las 13 anteriores. En total se ejecutaron 18 pruebas y todas terminaron correctamente en OK.
-
-### Refactorización
-Se modificó nombre_repetido() para reutilizar buscar_alumno() y evitar repetir código. Después del cambio, las 18 pruebas siguieron funcionando correctamente.
-
-### Descubrimiento de la Sprint Review
-Durante la demostración comprobamos que CalifiApp permite registrar alumnos y consultar sus calificaciones correctamente. Sin embargo, al cerrar y volver a abrir el programa, los alumnos registrados desaparecen porque los datos solo se guardan mientras el programa está funcionando.
-
-### Mejora propuesta para el Sprint 2
-HU-07 - Guardar los datos de los alumnos en un archivo para que no se pierdan al cerrar CalifiApp y se puedan recuperar al volver a ejecutar el programa.
+- Antes de mover una tarjeta a Terminado corre las pruebas: deben decir **OK**.
+- Primero la prueba (rojo), luego el código (verde).
+- Solo `almacen.py` abre archivos; `calificaciones.py` y `main.py` no tocan el disco.
+- Al final de cada clase respalda la carpeta **califiapp** completa (USB, Drive o Classroom): la PC del laboratorio se congela.
