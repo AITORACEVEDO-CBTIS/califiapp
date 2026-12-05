@@ -12,7 +12,7 @@
 
 ### Abrir CalifiApp como aplicación de Windows
 
-También podemos utilizar CalifiApp mediante su archivo ejecutable sin necesidad de abrir Visual Studio Code
+También podemos utilizar CalifiApp mediante su archivo ejecutable sin necesidad de instalar Python ni abrir Visual Studio Code
 
 1. Localiza el archivo CalifiApp.exe
 2. Guarda la aplicación en una carpeta propia
@@ -24,7 +24,9 @@ La aplicación genera automáticamente una carpeta data donde guarda las calific
 
 Para compartir CalifiApp con otra persona solamente se debe compartir el archivo CalifiApp.exe sin incluir la carpeta data
 
-La aplicación se mantiene completamente en terminal y su funcionamiento fue comprobado en dos computadoras con Windows
+La aplicación se mantiene completamente en terminal y su funcionamiento fue comprobado en tres computadoras con Windows incluyendo una donde Python no estaba disponible
+
+También comprobamos que la aplicación puede registrar alumnos, guardar sus datos y recuperarlos después de cerrar y volver a abrir el programa sin necesidad de instalar Python por separado
 
 
 ## 2. Las opciones, una por una
